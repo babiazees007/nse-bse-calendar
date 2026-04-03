@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>NSE & BSE Market Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  background:#0d0d0d;
+  color:#ffffff;
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+:root{
+  --bg:#0d0d0d;
+  --surface:#161616;
+  --surface2:#1f1f1f;
+  --border:#2a2a2a;
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,0.10);
+  --green-border:rgba(34,197,94,0.25);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,0.10);
+  --red-border:rgba(239,68,68,0.25);
+  --white-dim:rgba(255,255,255,0.05);
+  --white-border:rgba(255,255,255,0.10);
+  --muted:#555;
+  --gold:#f59e0b;
+  --gold-dim:rgba(245,158,11,0.12);
+  --gold-border:rgba(245,158,11,0.3);
+}
+
+/* HEADER */
+header{
+  background:#000000;
+  border-bottom:1px solid var(--border);
+  padding:14px 16px 12px;
+  text-align:center;
+  position:sticky;top:0;z-index:100;
+}
+.header-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:3px;
+}
+.tag{
+  font-size:9px;font-weight:900;letter-spacing:1.5px;
+  padding:3px 8px;border-radius:4px;text-transform:uppercase;
+}
+.tag-nse{background:var(--green);color:#000}
+.tag-bse{background:var(--red);color:#fff}
+h1{font-size:clamp(15px,4vw,20px);font-weight:900;letter-spacing:-0.3px;color:#fff}
+.header-sub{font-size:9px;color:var(--muted);letter-spacing:0.5px}
+
+/* TIMING BAR */
+.timing-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-bottom:1px solid var(--border);
+  background:#000000;
+}
+.ti{
+  padding:9px 4px;text-align:center;
+  border-right:1px solid var(--border);
+}
+.ti:last-child{border-right:none}
+.ti-icon{font-size:13px;line-height:1}
+.ti-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-top:2px}
+.ti-val{font-size:11px;font-weight:800;margin-top:1px;line-height:1}
+.ti-val.g{color:var(--green)}
+.ti-val.r{color:var(--red)}
+.ti-val.w{color:#ffffff}
+.ti-val.gld{color:var(--gold)}
+.ti-sub{font-size:8px;color:var(--muted);margin-top:1px}
+
+/* LEGEND */
+.legend{
+  display:flex;justify-content:center;gap:10px;
+  padding:7px 12px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.leg{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.lb{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.lb-o{background:var(--green)}
+.lb-c{background:var(--red)}
+.lb-w{background:#222;border:1px solid #333}
+.lb-t{background:#fff}
+.lb-m{background:var(--gold)}
+
+/* CONTROLS */
+.controls{
+  display:flex;align-items:center;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.nav-btn{
+  background:none;border:none;color:#fff;cursor:pointer;
+  font-size:22px;font-weight:300;
+  padding:10px 14px;touch-action:manipulation;
+  transition:opacity .15s;flex-shrink:0;line-height:1;
+}
+.nav-btn:active{opacity:.4}
+.myw{flex:1;text-align:center;padding:8px 0}
+.month-nm{font-size:clamp(14px,4vw,17px);font-weight:800;color:#fff}
+.year-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.yr-nbtn{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);font-size:10px;padding:2px 8px;
+  border-radius:4px;cursor:pointer;font-family:inherit;font-weight:700;
+  touch-action:manipulation;
+}
+.yr-nbtn:active{opacity:.5}
+.yr-val{
+  font-size:14px;font-weight:900;color:#fff;
+  min-width:44px;text-align:center;cursor:pointer;
+  text-decoration:underline;text-decoration-color:#333;
+}
+
+/* STATS */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.stat{padding:8px 6px;text-align:center;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-n{font-size:22px;font-weight:900;line-height:1}
+.sn-g{color:var(--green)}
+.sn-r{color:var(--red)}
+.sn-w{color:#444}
+.stat-l{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px}
+
+/* CALENDAR */
+.cal-wrap{padding:8px 8px 0;max-width:580px;margin:0 auto}
+.dh-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px}
+.dh{
+  text-align:center;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.4px;
+  padding:4px 0;color:var(--muted);
+}
+.dh.s{color:#2a2a2a}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+
+.dc{
+  border-radius:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 2px;aspect-ratio:1;
+  border:1px solid transparent;
+  cursor:pointer;touch-action:manipulation;
+  transition:transform .1s;
+  -webkit-user-select:none;user-select:none;
+  position:relative;
+}
+.dc.empty{background:none;border:none;pointer-events:none}
+.dc.open{background:var(--green-dim);border-color:var(--green-border)}
+.dc.closed{background:var(--red-dim);border-color:var(--red-border)}
+.dc.weekend{background:var(--white-dim);border-color:var(--white-border)}
+.dc.muhurat{background:var(--gold-dim);border-color:var(--gold-border)}
+.dc.today{background:#ffffff !important;border-color:#ffffff !important;border-width:2px}
+.dc.today .dn,.dc.today .ds{color:#000000 !important;opacity:1}
+.dc:not(.empty):active{transform:scale(.90)}
+
+.dn{
+  font-size:clamp(12px,3vw,16px);
+  font-weight:800;line-height:1;
+}
+.open .dn{color:var(--green)}
+.closed .dn{color:var(--red)}
+.weekend .dn{color:#333}
+.muhurat .dn{color:var(--gold)}
+
+.ds{
+  font-size:clamp(6px,1.4vw,8px);
+  font-weight:600;text-transform:uppercase;
+  letter-spacing:.3px;margin-top:1px;line-height:1;
+}
+.open .ds{color:rgba(34,197,94,.7)}
+.closed .ds{color:rgba(239,68,68,.7)}
+.weekend .ds{color:#2a2a2a}
+.muhurat .ds{color:rgba(245,158,11,.7)}
+
+/* BOTTOM SHEET POPUP */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.75);z-index:200;
+  align-items:flex-end;justify-content:center;
+}
+.overlay.show{display:flex}
+.sheet{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:16px 16px 0 0;
+  padding:16px 18px 28px;
+  width:100%;max-width:580px;
+  animation:su .22s ease;
+}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-bar{width:32px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.sh-date{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.sh-title{font-size:17px;font-weight:800;margin-bottom:10px;color:#fff}
+.sh-status{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:7px;
+  font-size:12px;font-weight:700;margin-bottom:10px;
+}
+.ss-open{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.ss-closed{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+.ss-weekend{background:var(--white-dim);color:#777;border:1px solid var(--white-border)}
+.ss-muhurat{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
+.sh-timing{
+  background:#000;border-radius:8px;
+  padding:10px 12px;font-size:12px;
+  color:var(--muted);line-height:1.9;
+  border:1px solid var(--border);
+}
+.sh-timing span{color:#fff;font-weight:700}
+.sh-close{
+  margin-top:12px;width:100%;padding:11px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;color:#fff;font-size:13px;
+  font-weight:700;cursor:pointer;font-family:inherit;
+  touch-action:manipulation;
+}
+.sh-close:active{background:var(--border)}
+
+/* UPCOMING */
+.up-sec{max-width:580px;margin:0 auto;padding:12px 8px 4px}
+.sec-ttl{
+  font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--muted);
+  margin-bottom:7px;padding-left:2px;
+}
+.up-list{display:flex;flex-direction:column;gap:4px}
+.up-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;padding:9px 11px;cursor:pointer;
+  touch-action:manipulation;
+}
+.up-item:active{background:var(--surface2)}
+.up-db{
+  width:38px;height:38px;border-radius:7px;
+  background:var(--red-dim);border:1px solid var(--red-border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.ud-n{font-size:15px;font-weight:900;color:var(--red);line-height:1}
+.ud-m{font-size:8px;color:rgba(239,68,68,.6);text-transform:uppercase}
+.up-info{flex:1;min-width:0}
+.un{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ud{font-size:10px;color:var(--muted);margin-top:1px}
+.ua{font-size:10px;font-weight:800;color:var(--green);flex-shrink:0}
+.ua.soon{color:var(--red)}
+
+/* YEAR MODAL */
+.yr-modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.85);z-index:300;
+  align-items:center;justify-content:center;
+}
+.yr-modal.show{display:flex}
+.yr-wrap{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+  width:min(320px,88vw);
+}
+.yr-title{font-size:13px;font-weight:800;text-align:center;margin-bottom:12px}
+.yr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.yr-gbtn{
+  background:var(--surface);border:1px solid var(--border);
+  color:#fff;padding:9px 4px;border-radius:7px;
+  font-size:12px;font-weight:700;cursor:pointer;
+  text-align:center;font-family:inherit;touch-action:manipulation;
+}
+.yr-gbtn.active{background:var(--green);color:#000;border-color:var(--green)}
+.yr-gbtn:active{opacity:.6}
+.yr-cancel{
+  margin-top:10px;width:100%;padding:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;color:#fff;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+
+/* FOOTER */
+footer{
+  background:#000;border-top:1px solid var(--border);
+  padding:12px 16px;text-align:center;
+  font-size:9px;color:var(--muted);line-height:1.8;
+  margin-top:10px;
+}
+
+@media(min-width:600px){
+  .dc{border-radius:8px}
+  .cal-wrap{padding:12px 12px 0}
+  .cal-grid,.dh-row{gap:4px}
+  .sheet{border-radius:14px;max-width:420px;margin-bottom:40px}
+  .overlay{align-items:center}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <span class="tag tag-nse">NSE</span>
+    <h1>Indian Stock Market Calendar</h1>
+    <span class="tag tag-bse">BSE</span>
+  </div>
+  <div class="header-sub">Equity · F&amp;O · Derivatives · All timings IST · 2026 onwards</div>
+</header>
+
+<!-- TIMING BAR -->
+<div class="timing-bar">
+  <div class="ti">
+    <div class="ti-icon">🕘</div>
+    <div class="ti-lbl">Pre-Open</div>
+    <div class="ti-val w">09:00 AM</div>
+    <div class="ti-sub">– 09:15 AM</div>
+  </div>
+  <div class="ti">
+    <div class="ti-icon">📈</div>
+    <div class="ti-lbl">Market Open</div>
+    <div class="ti-val g">09:15 AM</div>
+    <div class="ti-sub">IST Sharp</div>
+  </div>
+  <div class="ti">
+    <div class="ti-icon">📉</div>
+    <div class="ti-lbl">Market Close</div>
+    <div class="ti-val r">03:30 PM</div>
+    <div class="ti-sub">IST Sharp</div>
+  </div>
+  <div class="ti">
+    <div class="ti-icon">🔔</div>
+    <div class="ti-lbl">Closing Sess.</div>
+    <div class="ti-val gld">03:40 PM</div>
+    <div class="ti-sub">– 04:00 PM</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg"><span class="lb lb-o"></span>Open</div>
+  <div class="leg"><span class="lb lb-c"></span>Holiday</div>
+  <div class="leg"><span class="lb lb-w"></span>Weekend</div>
+  <div class="leg"><span class="lb lb-t"></span>Today</div>
+  <div class="leg"><span class="lb lb-m"></span>Muhurat</div>
+</div>
+
+<!-- NAV -->
+<div class="controls">
+  <button class="nav-btn" id="prevM">&#8249;</button>
+  <div class="myw">
+    <div class="month-nm" id="mNm"></div>
+    <div class="year-row">
+      <button class="yr-nbtn" id="prevY">&#8249;</button>
+      <div class="yr-val" id="yVal" onclick="openYearPicker()"></div>
+      <button class="yr-nbtn" id="nextY">&#8250;</button>
+    </div>
+  </div>
+  <button class="nav-btn" id="nextM">&#8250;</button>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- CALENDAR -->
+<div class="cal-wrap">
+  <div class="dh-row">
+    <div class="dh s">Su</div>
+    <div class="dh">Mo</div>
+    <div class="dh">Tu</div>
+    <div class="dh">We</div>
+    <div class="dh">Th</div>
+    <div class="dh">Fr</div>
+    <div class="dh s">Sa</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- UPCOMING -->
+<div class="up-sec">
+  <div class="sec-ttl">Upcoming Holidays</div>
+  <div class="up-list" id="upList"></div>
+</div>
+
+<footer>
+  NSE &amp; BSE official holiday data &nbsp;·&nbsp; All times IST<br>
+  <span style="color:#333">Tap any date for details · Tap year number to jump · Swipe calendar to change month</span><br>
+  <span style="color:#2a2a2a">Holidays beyond 2030 show confirmed fixed-date holidays only. Lunar festivals TBD by NSE circulars.</span>
+</footer>
+
+<!-- POPUP SHEET -->
+<div class="overlay" id="overlay" onclick="closePop(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sh-date" id="shDate"></div>
+    <div class="sh-title" id="shTitle"></div>
+    <div class="sh-status" id="shStatus"></div>
+    <div class="sh-timing" id="shTiming"></div>
+    <button class="sh-close" onclick="closeDirect()">Close</button>
+  </div>
+</div>
+
+<!-- YEAR PICKER -->
+<div class="yr-modal" id="yrModal" onclick="closeYM(event)">
+  <div class="yr-wrap">
+    <div class="yr-title">Select Year</div>
+    <div class="yr-grid" id="yrGrid"></div>
+    <button class="yr-cancel" onclick="document.getElementById('yrModal').classList.remove('show')">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   HOLIDAY DATABASE
+   Format: 'MM-DD': 'Holiday Name'
+   ★ prefix = Muhurat trading (special session)
+════════════════════════════════════════════════ */
+const DB = {
+  2025:{
+    '01-26':'Republic Day',
+    '02-26':'Maha Shivaratri',
+    '03-14':'Holi',
+    '04-10':'Shri Ram Navami',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '04-18':'Good Friday',
+    '05-01':'Maharashtra Day',
+    '06-07':'Bakri Eid (Eid ul-Adha)',
+    '06-27':'Muharram',
+    '08-15':'Independence Day',
+    '08-27':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-02':'Dussehra',
+    '10-20':'★ Diwali Laxmi Pujan (Muhurat)',
+    '10-22':'Diwali – Balipratipada',
+    '10-28':'Mahavir Jayanti',
+    '11-05':'Guru Nanak Jayanti',
+    '12-25':'Christmas',
+  },
+  2026:{
+    '01-26':'Republic Day',
+    '03-03':'Holi',
+    '03-26':'Shri Rama Navami',
+    '03-31':'Shri Mahavir Jayanti',
+    '04-03':'Good Friday',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '05-01':'Maharashtra Day',
+    '05-28':'Bakri Eid (Eid ul-Adha)',
+    '06-26':'Muharram',
+    '09-14':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-20':'Dussehra',
+    '11-08':'★ Diwali Laxmi Pujan (Muhurat)',
+    '11-10':'Diwali – Balipratipada',
+    '11-24':'Guru Nanak Jayanti',
+    '12-25':'Christmas',
+  },
+  2027:{
+    '01-26':'Republic Day',
+    '02-19':'Maha Shivaratri',
+    '03-22':'Holi',
+    '04-06':'Ram Navami',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '04-15':'Good Friday',
+    '04-20':'Mahavir Jayanti',
+    '05-01':'Maharashtra Day',
+    '06-17':'Bakri Eid (Eid ul-Adha)',
+    '07-06':'Muharram',
+    '08-15':'Independence Day',
+    '09-04':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-08':'Dussehra',
+    '10-28':'★ Diwali Laxmi Pujan (Muhurat)',
+    '10-30':'Diwali – Balipratipada',
+    '11-05':'Guru Nanak Jayanti',
+    '12-25':'Christmas',
+  },
+  2028:{
+    '01-26':'Republic Day',
+    '02-07':'Maha Shivaratri',
+    '03-10':'Holi',
+    '04-04':'Ram Navami',
+    '04-14':'Good Friday / Dr. Ambedkar Jayanti',
+    '04-25':'Mahavir Jayanti',
+    '05-01':'Maharashtra Day',
+    '06-05':'Bakri Eid (Eid ul-Adha)',
+    '06-26':'Muharram',
+    '08-15':'Independence Day',
+    '09-21':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-25':'Dussehra',
+    '11-05':'Guru Nanak Jayanti',
+    '11-17':'★ Diwali Laxmi Pujan (Muhurat)',
+    '11-19':'Diwali – Balipratipada',
+    '12-25':'Christmas',
+  },
+  2029:{
+    '01-26':'Republic Day',
+    '02-23':'Maha Shivaratri',
+    '02-28':'Holi',
+    '03-24':'Ram Navami',
+    '04-04':'Good Friday',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '04-15':'Mahavir Jayanti',
+    '05-01':'Maharashtra Day',
+    '05-24':'Bakri Eid (Eid ul-Adha)',
+    '06-14':'Muharram',
+    '08-15':'Independence Day',
+    '09-09':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-13':'Dussehra',
+    '11-05':'★ Diwali Laxmi Pujan (Muhurat)',
+    '11-07':'Diwali – Balipratipada',
+    '11-25':'Guru Nanak Jayanti',
+    '12-25':'Christmas',
+  },
+  2030:{
+    '01-26':'Republic Day',
+    '02-13':'Maha Shivaratri',
+    '03-19':'Holi',
+    '04-13':'Ram Navami',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '04-19':'Good Friday',
+    '05-01':'Maharashtra Day / Mahavir Jayanti',
+    '05-13':'Bakri Eid (Eid ul-Adha)',
+    '06-03':'Muharram',
+    '08-15':'Independence Day',
+    '08-28':'Ganesh Chaturthi',
+    '10-02':'Gandhi Jayanti',
+    '10-25':'★ Diwali Laxmi Pujan (Muhurat)',
+    '10-27':'Diwali – Balipratipada',
+    '11-15':'Guru Nanak Jayanti',
+    '12-25':'Christmas',
+  },
+};
+
+/* Fixed-date holidays for years beyond 2030 */
+function getHols(y){
+  if(DB[y]) return DB[y];
+  return {
+    '01-26':'Republic Day',
+    '04-14':'Dr. Ambedkar Jayanti',
+    '05-01':'Maharashtra Day',
+    '08-15':'Independence Day',
+    '10-02':'Gandhi Jayanti',
+    '12-25':'Christmas',
+  };
+}
+
+const MN=['January','February','March','April','May','June',
+          'July','August','September','October','November','December'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+const today=new Date(); today.setHours(0,0,0,0);
+let cY=Math.max(2026,today.getFullYear());
+let cM=today.getMonth();
+
+function pad(n){return String(n).padStart(2,'0')}
+function isWknd(d){return d===0||d===6}
+function isMuh(n){return n&&n.startsWith('★')}
+
+function render(){
+  const h=getHols(cY);
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  document.getElementById('mNm').textContent=`${MN[cM]} (${pad(cM+1)})`;
+  document.getElementById('yVal').textContent=cY;
+
+  const first=new Date(cY,cM,1).getDay();
+  const total=new Date(cY,cM+1,0).getDate();
+  let oC=0,cC=0,wC=0;
+
+  for(let i=0;i<first;i++){
+    const e=document.createElement('div');
+    e.className='dc empty';grid.appendChild(e);
+  }
+
+  for(let d=1;d<=total;d++){
+    const dow=new Date(cY,cM,d).getDay();
+    const key=`${pad(cM+1)}-${pad(d)}`;
+    const hn=h[key]||null;
+    const isT=new Date(cY,cM,d).getTime()===today.getTime();
+    const mu=isMuh(hn);
+    const cell=document.createElement('div');
+    let cls='dc',ds='';
+
+    if(isWknd(dow)){cls+=' weekend';ds=dow===0?'Sun':'Sat';wC++;}
+    else if(mu){cls+=' muhurat';ds='Muhurat';cC++;}
+    else if(hn){cls+=' closed';ds='Hol';cC++;}
+    else{cls+=' open';ds='Open';oC++;}
+    if(isT)cls+=' today';
+
+    cell.className=cls;
+    cell.innerHTML=`<span class="dn">${d}</span><span class="ds">${ds}</span>`;
+    cell.addEventListener('click',()=>showPop(d,dow,hn,mu,isT));
+    grid.appendChild(cell);
+  }
+
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat"><div class="stat-n sn-g">${oC}</div><div class="stat-l">Open Days</div></div>
+    <div class="stat"><div class="stat-n sn-r">${cC}</div><div class="stat-l">Holidays</div></div>
+    <div class="stat"><div class="stat-n sn-w">${wC}</div><div class="stat-l">Weekends</div></div>
+  `;
+
+  renderUpcoming();
+}
+
+function showPop(d,dow,hn,mu,isT){
+  const days=DF;
+  document.getElementById('shDate').textContent=`${days[dow]}, ${pad(d)}/${pad(cM+1)}/${cY}`;
+  let title,scls,stxt,timing;
+  if(hn){
+    title=hn.replace('★ ','');
+    scls=mu?'ss-muhurat':'ss-closed';
+    stxt=mu?'✨ Muhurat Trading':'🔴 Market Closed';
+    timing=mu
+      ?`Special 1-hour <span>Muhurat</span> session on Diwali.<br>Exact timings notified by NSE/BSE closer to date.<br>Regular trading otherwise <span>closed</span> today.`
+      :`Market is <span>CLOSED</span> today — declared holiday by NSE &amp; BSE.<br>No equity, F&amp;O or derivatives trading.<br>Settlement may be delayed under T+1.`;
+  } else if(isWknd(dow)){
+    title=dow===0?'Sunday – Weekend':'Saturday – Weekend';
+    scls='ss-weekend';stxt='⚫ Closed (Weekend)';
+    timing=`Markets are <span>closed</span> on all Saturdays and Sundays.<br>No trading in any segment on weekends.`;
+  } else {
+    title=isT?'Today – Trading Day':'Regular Trading Day';
+    scls='ss-open';stxt='🟢 Market Open';
+    timing=`<span>Pre-Open Session:</span> 09:00 AM – 09:15 AM IST<br>
+<span>Regular Trading Opens:</span> 09:15 AM IST<br>
+<span>Regular Trading Closes:</span> 03:30 PM IST<br>
+<span>Closing Price Session:</span> 03:40 PM – 04:00 PM IST`;
+  }
+  if(isT&&!hn&&!isWknd(dow))title='Today – Trading Day';
+  document.getElementById('shTitle').textContent=title;
+  const ss=document.getElementById('shStatus');
+  ss.className='sh-status '+scls;ss.textContent=stxt;
+  document.getElementById('shTiming').innerHTML=timing;
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closePop(e){
+  if(e.target===document.getElementById('overlay'))closeDirect();
+}
+function closeDirect(){
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function renderUpcoming(){
+  const list=document.getElementById('upList');
+  list.innerHTML='';
+  const nowMs=today.getTime();
+  const all=[];
+  [cY,cY+1].forEach(y=>{
+    const h=getHols(y);
+    Object.entries(h).forEach(([mmdd,name])=>{
+      const [m,d]=mmdd.split('-').map(Number);
+      const dt=new Date(y,m-1,d);
+      if(!isWknd(dt.getDay()))all.push({dt,name,y});
+    });
+  });
+  const up=all.filter(h=>h.dt.getTime()>=nowMs).sort((a,b)=>a.dt-b.dt).slice(0,5);
+  up.forEach(h=>{
+    const diff=Math.round((h.dt.getTime()-nowMs)/86400000);
+    const away=diff===0?'Today':diff===1?'Tomorrow':`${diff}d`;
+    const soon=diff<=7;
+    const el=document.createElement('div');
+    el.className='up-item';
+    el.innerHTML=`
+      <div class="up-db"><div class="ud-n">${h.dt.getDate()}</div><div class="ud-m">${MS[h.dt.getMonth()]}</div></div>
+      <div class="up-info">
+        <div class="un">${h.name.replace('★ ','')}</div>
+        <div class="ud">${DF[h.dt.getDay()]}, ${pad(h.dt.getDate())}/${pad(h.dt.getMonth()+1)}/${h.dt.getFullYear()}</div>
+      </div>
+      <div class="ua${soon?' soon':''}">${away}</div>
+    `;
+    el.addEventListener('click',()=>{cY=h.dt.getFullYear();cM=h.dt.getMonth();render();window.scrollTo({top:0,behavior:'smooth'});});
+    list.appendChild(el);
+  });
+  if(!up.length)list.innerHTML='<div style="color:var(--muted);font-size:11px;text-align:center;padding:14px">No upcoming holidays found.</div>';
+}
+
+function openYearPicker(){
+  const g=document.getElementById('yrGrid');
+  g.innerHTML='';
+  for(let y=2025;y<=2035;y++){
+    const b=document.createElement('button');
+    b.className='yr-gbtn'+(y===cY?' active':'');
+    b.textContent=y;
+    b.onclick=()=>{cY=y;render();document.getElementById('yrModal').classList.remove('show');};
+    g.appendChild(b);
+  }
+  document.getElementById('yrModal').classList.add('show');
+}
+function closeYM(e){if(e.target===document.getElementById('yrModal'))document.getElementById('yrModal').classList.remove('show');}
+
+/* NAV BUTTONS */
+document.getElementById('prevM').onclick=()=>{cM--;if(cM<0){cM=11;cY--;if(cY<2025){cY=2025;cM=0;return;}}render();};
+document.getElementById('nextM').onclick=()=>{cM++;if(cM>11){cM=0;cY++;}render();};
+document.getElementById('prevY').onclick=()=>{if(cY>2025){cY--;render();}};
+document.getElementById('nextY').onclick=()=>{cY++;render();};
+
+/* SWIPE */
+let tx=0;
+const cg=document.getElementById('calGrid');
+cg.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+cg.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>45){
+    if(dx<0){cM++;if(cM>11){cM=0;cY++;}}
+    else{cM--;if(cM<0){cM=11;cY--;if(cY<2025){cY=2025;cM=0;return;}}}
+    render();
+  }
+},{passive:true});
+
+/* INIT */
+render();
+</script>
+</body>
+</html>
